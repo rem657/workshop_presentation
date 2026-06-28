@@ -36,7 +36,7 @@ jupyter: python3
 ## Workshop Overview (90 min)
 - **Part 1 :** Project Structure & Environments
 - **Part 2 :** Clean Code & Modularity
-- **Part 3 :** Documentation & Logging
+- **Part 3 :** Documentation
 - **Part 4 :** Testing
 - **Part 5 :** Version Control (Git)
 
@@ -180,7 +180,7 @@ import pandas as pd
 
 def data_processing(path_to_dataset: str, age_column_name: str = 'potato', age_threshold: int = 65):
 """Let's assume this is a meaningful documentation."""
-    df_data_to_process = pd.read_csv(path/path_to_dataset)
+    df_data_to_process = pd.read_csv(path_to_dataset)
     if df_data_to_process[age_column_name] > age_threshold:
         # 500 lines to process data 
 ```
@@ -204,10 +204,10 @@ def data_processing(path_to_dataset: str, age_column_name: str = 'potato', age_t
 ```default
 import pandas as pd
 
-def data_processing():
+def data_processing(path_to_dataset: str, age_column_name: str = 'potato', age_threshold: int = 65):
 """Let's assume this is a meaningful documentation."""
-    df_data_to_process = pd.read_csv("path/to/dataset")
-    if df_data_to_process['potato'] > 65:
+    df_data_to_process = pd.read_csv(path_to_dataset)
+    if df_data_to_process[age_column_name] > age_threshold:
         # 500 lines to process data 
         #
         #
@@ -219,10 +219,10 @@ def data_processing():
 ```default
 import pandas as pd
 
-def data_processing():
+def data_processing(path_to_dataset: str, age_column_name: str = 'potato', age_threshold: int = 65):
 """Let's assume this is a meaningful documentation."""
-    df_data_to_process = pd.read_csv("path/to/dataset")
-    if df_data_to_process['potato'] > 65:
+    df_data_to_process = pd.read_csv(path_to_dataset)
+    if df_data_to_process[age_column_name] > age_threshold:
         process_patient(df_data_to_process)
 
 ```
@@ -273,7 +273,7 @@ def process_samples(
 - Generalizable Code
 - Reusable Code
 
-# Part 3: Documentation & Logging {background-color="#e6e6fa"}
+# Part 3: Documentation {background-color="#e6e6fa"}
 
 ## Comments vs. Docstrings
 
@@ -358,103 +358,6 @@ for df_patient in list_patients:
 ![](images/clanker.gif){width="100%"}
 
 
-## Stop Using `print()`: Use Logging
-:::: {.columns}
-
-::: {.column width="50%"}
-### `print()` function
-* **Ephemeral:** Disappears as soon as the terminal closes.
-* **Clutter:** You end up commenting them out or deleting them when you share the code.
-* **No context:** Doesn't tell you *when* it happened or *where* it came from.
-:::
-
-::: {.column width="50%"}
-### The `logging` Module
-* **Persistent:** Can write to a file and the console simultaneously.
-* **Levels of severity:** Filter messages based on what you actually need to see (DEBUG, INFO, WARNING, ERROR, CRITICAL).
-* **Toggleable:** Turn detailed output on or off with a single variable, without touching the core logic.
-:::
-
-::::
-
-## Logging Example
-
-```{python}
-#| echo: true
-#| error: false
-#| warning: true
-import logging
-
-logger = logging.getLogger()  
-# Configure once at the start of your main script
-logger.setLevel(logging.ERROR)
-logger.debug("This is for debugging")
-logger.info("Starting data preprocessing...")
-logger.warning("Missing values detected in row 42.")
-logger.error("File not found, aborting pipeline.")
-logger.critical("It's all bad RIP")
-```
-
-## The `verbose` Toggle
-
-
-```{python}
-#| echo: true
-
-def compute_stats(verbose: bool = False) -> None:
-    """
-    Compute basic statistics.
-
-    :param verbose: Set to True to output detailed debug information.
-    :type verbose: bool
-    :returns: None
-    """
-    
-    if verbose:
-        print("Starting computation...")
-    
-    # Couple lines of code
-    # ...
-
-    if verbose:
-        print("Calculating intermediate variance matrix.") 
-    
-    # Couple lines of code
-    # ...
-    if verbose:
-        print("Computation complete.")
-```
-
-## The `verbose` Toggle
-
-A simple boolean parameter is the cleanest way to let users control the noise level of your functions.
-
-```{python}
-#| echo: true
-
-import logging
-def compute_stats(verbose: bool = False) -> None:
-    """
-    Compute basic statistics.
-
-    :param verbose: Set to True to output detailed debug information.
-    :type verbose: bool
-    :returns: None
-    """
-    # 1. Set DEBUG if verbose is True, otherwise default to INFO
-    log_level = logging.DEBUG if verbose else logging.INFO
-    logging.basicConfig(level=log_level, format="%(levelname)s: %(message)s")
-    
-    logging.info("Starting computation...")
-    # Couple lines of code
-    # ...
-    # 2. This will be completely hidden unless the user passed verbose=True
-    logging.debug("Calculating intermediate variance matrix.") 
-    # Couple lines of code
-    # ...
-    logging.info("Computation complete.")
-```
-
 # Part 4: Testing {background-color="#e0ffff"}
 
 ## Why you _Must_ Write Unit Tests
@@ -496,7 +399,7 @@ Assert is like a fancy 'if' statement.
 #| error: true
 #| warning: true
 
-var = 1
+var = 0
 
 # The following statement:
 assert var == 1, "Error var is not 1"
@@ -515,8 +418,8 @@ if var != 1:
 def add(x: Union[int, float], y: Union[int, float]):
     """
     This function adds two numbers.
-    :param x: a number
-    :param y: a number
+    :param x: a number (int|float)
+    :param y: a number (int|float)
     :return:
     """
     return x + y
@@ -524,7 +427,7 @@ def add(x: Union[int, float], y: Union[int, float]):
 # test_some_code.py
 #-------------------------------------
 def test_addition():
-    """This is a test function."""
+    """Tests if the add function works correctly."""
     n_1 = 1
     n_2 = 2
     expected = 3
@@ -553,7 +456,7 @@ That's it!
 from PytestTalk.some_code import add
 
 def test_addition():
-    """This is a test function."""
+    """Tests if the add function works correctly."""
     n_1 = 1
     n_2 = 2
     expected = 3
@@ -566,8 +469,8 @@ from PytestTalk.some_code import add
 import pytest
 
 def test_addition(n1, n2, expected):
-    """This is a test function."""
-    assert add(n_1, n_2) == expected
+    """Tests if the add function works correctly."""
+    assert add(n1, n2) == expected
 ```
 
 ## Parametrized Tests {auto-animate=true}
@@ -602,7 +505,7 @@ def test_parametrized_addition(n1, n2, expected):
 Runs the test 4 times with different values!
 
 
-## MAXIMUM Parametrization {.smaller}
+## MAXIMUM Parametrization
 ```python
 def main(
         data_path: str,
@@ -627,7 +530,7 @@ def main(
     return True
 ```
 
-## MAXIMUM Parametrization {.smaller .scrollable}
+## MAXIMUM Parametrization {.scrollable}
 
 ```python
 @pytest.mark.parametrize('data_path', ['.', 'data', '../data'])
@@ -747,61 +650,6 @@ def test_with_fixture(simple_fixture):
     assert len(simple_fixture['numbers']) == 3
 ```
 
-## Fixture Dependencies
-
-```python
-@pytest.fixture
-def db_connection():
-    # Create a database connection
-    connection = connect_to_db()
-    yield connection
-    connection.close()
-
-@pytest.fixture
-def populated_db(db_connection):
-    # Uses the db_connection fixture
-    db_connection.execute("INSERT INTO table VALUES (1, 2, 3)")
-    return db_connection
-```
-
-## Fixture scope
-:::: {.columns}
-
-::: {.column width="40%" .nonincremental}
-**Available Scopes:**
-
-- `function` (default)
-- `class`
-- `module`
-- `package`
-- `session`
-:::
-
-::: {.column width="60%"}
-```python
-@pytest.fixture(scope="module")
-def expensive_resource():
-    # Setup once per module
-    resource = create_expensive_resource()
-    yield resource
-    # Teardown once per module
-    resource.cleanup()
-```
-:::
-
-::::
-
-## Fixture Autouse
-
-```python
-@pytest.fixture(autouse=True, scope="session")
-def global_setup():
-    # This runs automatically for all tests
-    print("Setting up test environment")
-    yield
-    print("Tearing down test environment")
-```
-
 ## Builtin fixtures
 ::: {.fragment .fade-up style="color: SteelBlue;"}
 (**MORE cool stuff!**)
@@ -862,7 +710,7 @@ def very_fast_function():
 # test_some_code.py
 def test_very_fast_function(monkeypatch):
     def mock_expensive_function():
-        pass
+        return True
     monkeypatch.setattr("PytestTalk.some_code.my_expensive_function", mock_expensive_function)
     assert very_fast_function()
 ```
@@ -903,6 +751,7 @@ def test_very_fast_function(monkeypatch):
 5. **`git commit -m "message"`**: Save the snapshot.
 6. **`git push`**: Send changes to the remote server (e.g., GitLab/GitHub).
 7. **`git pull`**: Fetch and merge the latest remote changes.
+8. **branch**: A separate line of development.
 
 ## Git Tools
 
@@ -1031,3 +880,155 @@ def test_very_fast_function(monkeypatch):
 
 
 ## Workshop time!
+
+## Stop Using `print()`: Use Logging
+:::: {.columns}
+
+::: {.column width="50%"}
+### `print()` function
+* **Ephemeral:** Disappears as soon as the terminal closes.
+* **Clutter:** You end up commenting them out or deleting them when you share the code.
+* **No context:** Doesn't tell you *when* it happened or *where* it came from.
+:::
+
+::: {.column width="50%"}
+### The `logging` Module
+* **Persistent:** Can write to a file and the console simultaneously.
+* **Levels of severity:** Filter messages based on what you actually need to see (DEBUG, INFO, WARNING, ERROR, CRITICAL).
+* **Toggleable:** Turn detailed output on or off with a single variable, without touching the core logic.
+:::
+
+::::
+
+## Logging Example
+
+```{python}
+#| echo: true
+#| error: false
+#| warning: true
+import logging
+
+logger = logging.getLogger()  
+# Configure once at the start of your main script
+logger.setLevel(logging.ERROR)
+logger.debug("This is for debugging")
+logger.info("Starting data preprocessing...")
+logger.warning("Missing values detected in row 42.")
+logger.error("File not found, aborting pipeline.")
+logger.critical("It's all bad RIP")
+```
+
+## The `verbose` Toggle
+
+
+```{python}
+#| echo: true
+
+def compute_stats(verbose: bool = False) -> None:
+    """
+    Compute basic statistics.
+
+    :param verbose: Set to True to output detailed debug information.
+    :type verbose: bool
+    :returns: None
+    """
+    
+    if verbose:
+        print("Starting computation...")
+    
+    # Couple lines of code
+    # ...
+
+    if verbose:
+        print("Calculating intermediate variance matrix.") 
+    
+    # Couple lines of code
+    # ...
+    if verbose:
+        print("Computation complete.")
+```
+
+## The `verbose` Toggle
+
+A simple boolean parameter is the cleanest way to let users control the noise level of your functions.
+
+```{python}
+#| echo: true
+
+import logging
+def compute_stats(verbose: bool = False) -> None:
+    """
+    Compute basic statistics.
+
+    :param verbose: Set to True to output detailed debug information.
+    :type verbose: bool
+    :returns: None
+    """
+    # 1. Set DEBUG if verbose is True, otherwise default to INFO
+    log_level = logging.DEBUG if verbose else logging.INFO
+    logging.basicConfig(level=log_level, format="%(levelname)s: %(message)s")
+    
+    logging.info("Starting computation...")
+    # Couple lines of code
+    # ...
+    # 2. This will be completely hidden unless the user passed verbose=True
+    logging.debug("Calculating intermediate variance matrix.") 
+    # Couple lines of code
+    # ...
+    logging.info("Computation complete.")
+```
+
+## Fixture Dependencies
+
+```python
+@pytest.fixture
+def db_connection():
+    # Create a database connection
+    connection = connect_to_db()
+    yield connection
+    connection.close()
+
+@pytest.fixture
+def populated_db(db_connection):
+    # Uses the db_connection fixture
+    db_connection.execute("INSERT INTO table VALUES (1, 2, 3)")
+    return db_connection
+```
+
+## Fixture scope
+:::: {.columns}
+
+::: {.column width="40%" .nonincremental}
+**Available Scopes:**
+
+- `function` (default)
+- `class`
+- `module`
+- `package`
+- `session`
+:::
+
+::: {.column width="60%"}
+```python
+@pytest.fixture(scope="module")
+def expensive_resource():
+    # Setup once per module
+    resource = create_expensive_resource()
+    yield resource
+    # Teardown once per module
+    resource.cleanup()
+```
+:::
+
+::::
+
+## Fixture Autouse
+
+```python
+@pytest.fixture(autouse=True, scope="session")
+def global_setup():
+    # This runs automatically for all tests
+    print("Setting up test environment")
+    yield
+    print("Tearing down test environment")
+```

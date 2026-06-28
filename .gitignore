@@ -293,3 +293,5 @@ pyrightconfig.json
 
 # End of https://www.toptal.com/developers/gitignore/api/python,jupyternotebooks,pycharm+all,visualstudiocode
 presentation/presentation_files/*
+presentation/presentation.quarto_ipynb_1
+presentation/presentation.quarto_ipynb
