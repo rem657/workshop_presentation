@@ -1,0 +1,1030 @@
+---
+title: "Practical Principles for Clean Scientific Python"
+subtitle: "From messy scripts to reproducible research"
+author: "Rémi Lamontagne-Caron"
+execute:
+    echo: true
+    output: true
+    eval: true
+format:
+  revealjs:
+    theme: night
+    slide-number: true
+    chalkboard: true
+    preview-links: auto
+    code-fold: false
+jupyter: python3
+---
+
+# Preamble
+
+:::: {.columns}
+
+::: {.column width="60%"}
+![](images/me.png){width="100%"}
+:::
+
+::: {.column width="40%" .incremental}
+- Coding in python for 10 years
+- VERY lazy
+- Learned several tips and tricks
+:::
+
+::::
+
+
+## Workshop Overview (90 min)
+- **Part 1 :** Project Structure & Environments
+- **Part 2 :** Clean Code & Modularity
+- **Part 3 :** Documentation & Logging
+- **Part 4 :** Testing
+- **Part 5 :** Version Control (Git)
+
+::: {.notes}
+Welcome everyone. Today we are transitioning from writing "code that just works" to writing "code that you and your
+ colleagues can understand 6 months from now."
+:::
+
+
+# Part 1: Structure & Environments {background-color="#f0f8ff"}
+
+## Old Project
+![](images/repo.png)
+
+## Old Project
+![](images/repo2.png)
+
+## Old Project
+
+::: {.columns}
+
+::: {.column width="60%"}
+![](images/repo3.png){width="100%"}
+:::
+
+::: {.column width="40%" .incremental}
+- Unsharable
+- Unusable
+:::
+
+:::
+
+::: {.notes}
+- No structure
+- Everything everywhere
+- No readme
+- No requirements
+- Does not work (probably)
+:::
+
+## The Folder Structure
+A logical folder structure is the foundation of reproducibility.
+
+    my_research_project/
+    ├── data/
+    │   ├── raw/           # NEVER modified
+    │   └── processed/     # Cleaned data
+    ├── notebooks/         # Exploratory Jupyter notebooks
+    ├── src/               # Reusable Python modules (.py)
+    ├── config/            # Configuration files (.yaml)
+    ├── pyproject.toml     # Dependencies
+    ├── .lock              # Dependencies
+    ├── .gitignore         # What not to share
+    └── README.md 
+
+## Dependency Management
+
+:::{.incremental}
+
+- It works on my machine doesn't mean it works
+
+- Modern tools like `uv` make virtual environments and dependency locking incredibly fast, reliable.
+
+- **Creating an environment and installing packages:**
+:::
+
+:::{.fragment}
+```default
+# Initialize project
+uv init [project_name]
+
+# Add dependencies
+uv add numpy pandas nibabel
+
+# Run a script seamlessly
+uv run src/main.py
+```
+:::
+
+## [`uv`](https://docs.astral.sh/uv/) in a nutshell
+
+- Python version 
+- Package manager
+- Virtual Environment 
+- Becoming THE standard
+
+::: {.notes}
+- Unlike requirement
+- Unlike poetry
+
+:::
+# Part 2: Clean Code & Modularity {background-color="#f5f5dc"}
+
+## Naming Conventions
+Names should reveal intent. Avoid single letters (unless they are standard math variables) or vague terms.
+
+**Bad:**
+
+```default
+def calc(d, t):
+    # d is data, t is threshold
+    return [x for x in d if x > t]
+```
+
+**Good:**
+
+```default
+def filter_signal_noise(signal_data: list[float], threshold: float) -> list[float]:
+    """
+    Clear documentation that describes the function and parameters.
+    """
+    return [signal_value for signal_value in signal_data if signal_value > threshold]
+```
+
+## Numpy (in)famous functions
+- `r_ = <numpy.lib._index_tricks_impl.CClass object>`
+- `c_ = <numpy.lib._index_tricks_impl.CClass object>`
+- `ix_ = <numpy.lib._index_tricks_impl.CClass object>`
+
+## Parametrize {auto-animate="true"}
+- The ''magic numbers'' disease 
+
+::: {.fragment}
+```default
+import pandas as pd
+
+def data_processing():
+"""Let's assume this is a meaningful documentation."""
+    df_data_to_process = pd.read_csv("path/to/dataset")
+    if df_data_to_process['potato'] > 65:
+        # 500 lines to process data 
+
+```
+:::
+
+## Parametrize {auto-animate="true"}
+
+- The ''magic numbers'' disease 
+```default
+import pandas as pd
+
+def data_processing(path_to_dataset: str, age_column_name: str = 'potato', age_threshold: int = 65):
+"""Let's assume this is a meaningful documentation."""
+    df_data_to_process = pd.read_csv(path/path_to_dataset)
+    if df_data_to_process[age_column_name] > age_threshold:
+        # 500 lines to process data 
+```
+
+## Modulate
+
+::: {.columns}
+
+::: {.column}
+![](images/russe.jpg){width="100%"}
+:::
+
+:::{.column}
+- A function should accomplish a single task
+- Your scripts should be a russian doll
+- NEVER copy paste blocs of code
+:::  
+:::
+
+## Modulate {auto-animate="true"}
+```default
+import pandas as pd
+
+def data_processing():
+"""Let's assume this is a meaningful documentation."""
+    df_data_to_process = pd.read_csv("path/to/dataset")
+    if df_data_to_process['potato'] > 65:
+        # 500 lines to process data 
+        #
+        #
+        # ....
+
+```
+
+## Modulate {auto-animate="true"}
+```default
+import pandas as pd
+
+def data_processing():
+"""Let's assume this is a meaningful documentation."""
+    df_data_to_process = pd.read_csv("path/to/dataset")
+    if df_data_to_process['potato'] > 65:
+        process_patient(df_data_to_process)
+
+```
+
+## Type Hints
+:::: {.columns}
+
+::: {.column width="45%"}
+### Why use Type Hints?
+*   **Useful Documentation**
+*   **Catch bugs early**
+*   **Supercharged Autocomplete**: Your IDE knows exactly what methods are available for your variables.
+:::
+
+::: {.column width="55%"}
+### The Syntax
+```python
+# The "Old" way: Ambiguous
+def calculate_velocity(dist, time):
+    return dist / time
+
+# The "Clean" way: Explicit
+def calculate_velocity(
+    distance_km: float, 
+    time_h: float
+) -> float:
+    """Calculates velocity in km/h."""
+    return distance_km / time_h
+
+# Using modern collections (Python 3.10+)
+def process_samples(
+    samples: list[float], 
+    factor: float | None = None
+) -> list[float]:
+    ...
+```
+:::
+
+::::
+
+## Breaking it down
+- **General philosophy**
+    - Making your code understandable for _futur_ you and colaborators
+    - Maximize rigor now to minimize work later 
+- Understandable Code 
+    - `df`, `temp`, `data`, `res` provide zero context
+    - Set a convention and stick to it
+- Generalizable Code
+- Reusable Code
+
+# Part 3: Documentation & Logging {background-color="#e6e6fa"}
+
+## Comments vs. Docstrings
+
+:::: {.columns}
+
+::: {.column width="50%"}
+### Comments (`#`)
+Explain the **WHY**.
+
+- Why was this specific mathematical threshold chosen?
+- Why is this edge case handled this way?
+:::
+
+::: {.column width="50%"}
+
+### Docstrings (`"""..."""`)
+
+Explain the **WHAT** and **HOW**.
+
+- What does this module, class, or function do?
+- What are the exact inputs (parameters) and outputs?
+- These are parsed by your IDE to show tooltips.
+- Can be converted to html for online documentation
+:::
+
+::::
+
+## Good vs. Bad Comments {auto-animate="true"}
+Code should ideally document itself through clear naming. Reserve comments for scientific justification or unavoidable hacks.
+
+```{python}
+#| echo: true
+#| eval: false
+import pandas as pd
+
+def data_processing(list_patients: list, age_threshold: int = 65):
+"""
+Process data.
+"""
+# Iterate through the patients
+for patient in list_patients:
+    # Check if age is over 65
+    if p.potato > age_threshold:
+        process(p) # Process the data
+
+```
+
+## Good vs. Bad Comments {auto-animate="true"}
+Code should ideally document itself through clear naming. Reserve comments for scientific justification or unavoidable hacks.
+
+```{python}
+#| echo: true
+#| eval: false
+
+import pandas as pd
+
+def process_patients_list(list_patients: list, age_threshold: int = 65):
+"""
+Iterates through the list of patients' DataFrames and processes them if the 
+age threshold is met.
+
+:param list_patients: A list where each element is a DataFrames containing the 
+information
+:param age_threshold: An int for the minimum age over which patients are processed.
+By default it is 65 y/o.
+"""
+for df_patient in list_patients:
+    # Baseline for the aging sub-study requires subjects over 65
+    if df_patient.potato > age_threshold:
+        process_patient_dataframe(df_patient)
+```
+
+## Docstring format {auto-animate="false"}
+- reStructuredText (reST) format 
+    - Integrates perfectly with Sphinx for generating HTML documentation.
+
+
+## Docstring format {auto-animate="true" auto-animate-duration="5.0"}
+![](images/clanker.gif){width="100%"}
+
+
+## Stop Using `print()`: Use Logging
+:::: {.columns}
+
+::: {.column width="50%"}
+### `print()` function
+* **Ephemeral:** Disappears as soon as the terminal closes.
+* **Clutter:** You end up commenting them out or deleting them when you share the code.
+* **No context:** Doesn't tell you *when* it happened or *where* it came from.
+:::
+
+::: {.column width="50%"}
+### The `logging` Module
+* **Persistent:** Can write to a file and the console simultaneously.
+* **Levels of severity:** Filter messages based on what you actually need to see (DEBUG, INFO, WARNING, ERROR, CRITICAL).
+* **Toggleable:** Turn detailed output on or off with a single variable, without touching the core logic.
+:::
+
+::::
+
+## Logging Example
+
+```{python}
+#| echo: true
+#| error: false
+#| warning: true
+import logging
+
+logger = logging.getLogger()  
+# Configure once at the start of your main script
+logger.setLevel(logging.ERROR)
+logging.debug("This is for debugging")
+logging.info("Starting data preprocessing...")
+logging.warning("Missing values detected in row 42.")
+logging.error("File not found, aborting pipeline.")
+logging.critical("It's all bad RIP")
+```
+
+## The `verbose` Toggle
+
+
+```{python}
+#| echo: true
+
+def compute_stats(verbose: bool = False) -> None:
+    """
+    Compute basic statistics.
+
+    :param verbose: Set to True to output detailed debug information.
+    :type verbose: bool
+    :returns: None
+    """
+    
+    if verbose:
+        print("Starting computation...")
+    
+    # Couple lines of code
+    # ...
+
+    if verbose:
+        print("Calculating intermediate variance matrix.") 
+    
+    # Couple lines of code
+    # ...
+    if verbose:
+        print("Computation complete.")
+```
+
+## The `verbose` Toggle
+
+A simple boolean parameter is the cleanest way to let users control the noise level of your functions.
+
+```{python}
+#| echo: true
+
+import logging
+def compute_stats(verbose: bool = False) -> None:
+    """
+    Compute basic statistics.
+
+    :param verbose: Set to True to output detailed debug information.
+    :type verbose: bool
+    :returns: None
+    """
+    # 1. Set DEBUG if verbose is True, otherwise default to INFO
+    log_level = logging.DEBUG if verbose else logging.INFO
+    logging.basicConfig(level=log_level, format="%(levelname)s: %(message)s")
+    
+    logging.info("Starting computation...")
+    # Couple lines of code
+    # ...
+    # 2. This will be completely hidden unless the user passed verbose=True
+    logging.debug("Calculating intermediate variance matrix.") 
+    # Couple lines of code
+    # ...
+    logging.info("Computation complete.")
+```
+
+# Part 4: Testing {background-color="#e0ffff"}
+
+## Why you _Must_ Write Unit Tests?
+
+:::: {.columns}
+
+::: {.column width="50%"}
+### The Scientific Method for Code
+* **Confidence:** Prove your functions do exactly what you claim they do.
+* **Refactoring:** Change underlying code without fear of breaking the output.
+* **Documentation:** Tests show how a function is meant to be used.
+* **Quality Control!!!!!!!!**
+:::
+
+::: {.column width="50%"}
+### The `pytest` Framework
+* Standard in the Python ecosystem.
+* Uses the native Python `assert` keyword.
+* Very versatile!
+:::
+
+::::
+
+## Setting Up Tests
+
+Tests live in their own directory, mirroring your source code structure. `pytest` automatically finds any file starting with `test_` and runs functions starting with `test_`.
+
+```text
+my_research_project/
+├── src/
+│   └── preprocessing.py
+└── tests/
+    └── test_preprocessing.py
+```
+
+## Assert reminder
+Assert is like a fancy 'if' statement.
+```{python}
+#| error: true
+#| warning: true
+
+var = 1
+
+# The following statement:
+assert var == 1, "Error var is not 1"
+
+# is equivalent to:
+if var != 1:
+    raise AssertionError("Error var is not 1")
+```
+
+## Test workflow
+
+```python
+#-------------------------------------
+# some_code.py
+#-------------------------------------
+def add(x: Union[int, float], y: Union[int, float]):
+    """
+    This function adds two numbers.
+    :param x: a number
+    :param y: a number
+    :return:
+    """
+    return x + y
+#-------------------------------------
+# test_some_code.py
+#-------------------------------------
+def test_addition():
+    """This is a test function."""
+    n_1 = 1
+    n_2 = 2
+    expected = 3
+    assert add(n_1, n_2) == expected
+```
+::: {.fragment .fade-up}
+Run with: `uv run pytest`
+:::
+::: {.fragment .fade-up}
+That's it!
+:::
+
+## Parametrization & Markers
+::: {.fragment .fade-up style="color: SteelBlue;"}
+(**The cool stuff!**)
+:::
+
+::: {.incremental}
+- **Parametrization**: Run the same test with different inputs
+- **Markers**: Label tests for selective execution or special handling
+:::
+
+## Parametrized Tests {auto-animate=true}
+
+```python
+from PytestTalk.some_code import add
+
+def test_addition():
+    """This is a test function."""
+    n_1 = 1
+    n_2 = 2
+    expected = 3
+    assert add(n_1, n_2) == expected
+```
+## Parametrized Tests {auto-animate=true}
+
+```python
+from PytestTalk.some_code import add
+import pytest
+
+def test_addition(n1, n2, expected):
+    """This is a test function."""
+    assert add(n_1, n_2) == expected
+```
+
+## Parametrized Tests {auto-animate=true}
+
+```python
+from PytestTalk.some_code import add
+import pytest
+
+@pytest.mark.parametrize("n1, n2, expected", [(1, 2, 3)])
+def test_parametrized_addition(n1, n2, expected):
+    """This is a parametrize test function."""
+    assert add(n1, n2) == expected
+```
+
+## Parametrized Tests {auto-animate=true}
+
+```python
+from PytestTalk.some_code import add
+import pytest
+
+@pytest.mark.parametrize("n1, n2, expected",
+[
+(1, 2, 3),
+(2, 3, 5),
+(3, 4, 7),
+(4, 5, 9),
+])
+def test_parametrized_addition(n1, n2, expected):
+    """This is a parametrize test function."""
+    assert add(n1, n2) == expected
+```
+Runs the test 4 times with different values!
+
+
+## MAXIMUM Parametrization {.smaller}
+```python
+def main(
+        data_path: str,
+        input_keys: Union[str, list[str]],
+        target_key: str,
+        n_workers: int,
+        batch_size: int,
+        no_preprocess: bool,
+        mode: str,
+        train_val_test_split: tuple,
+        debug: bool,
+        model: str,
+        seed: int,
+        patch_size: int,
+):
+    """
+    I AM THE CORNERSTONE OF YOUR PROJECT TEST ME ACCORDINGLY
+    """
+    # ---------------------------------
+    # YOUR VERY IMPORTANT CODE HERE
+    # ---------------------------------
+    return True
+```
+
+## MAXIMUM Parametrization {.smaller .scrollable}
+
+```python
+@pytest.mark.parametrize('data_path', ['.', 'data', '../data'])
+@pytest.mark.parametrize('batch_size', [1, 32, 64, 128])
+@pytest.mark.parametrize('train_val_test_split', [(0.8, 0.1, 0.1), (0.7, 0.2, 0.1), (0.6, 0.2, 0.2)])
+@pytest.mark.parametrize('debug', [True, False])
+@pytest.mark.parametrize('model', ['Fujita'])
+@pytest.mark.parametrize('mode', ['train', 'skip', 'infer'])
+@pytest.mark.parametrize('n_workers', [-1, 0, 32])
+@pytest.mark.parametrize('seed', [0, 1120980, None])
+@pytest.mark.parametrize('input_keys', ['T1', ('T1', 'T2'), ('T1', 'T2', 'FLAIR')])
+@pytest.mark.parametrize('target_key', ['TOF_angio'])
+@pytest.mark.parametrize('no_preprocess', [True, False])
+@pytest.mark.parametrize('patch_size', [32, (32, 32, 64), 128])
+def test_main_parametrize(
+        data_path,
+        batch_size,
+        train_val_test_split,
+        debug,
+        model,
+        mode,
+        n_workers,
+        seed,
+        input_keys,
+        target_key,
+        no_preprocess,
+        patch_size
+):
+    output = main(
+        data_path=data_path,
+        input_keys=input_keys,
+        target_key=target_key,
+        n_workers=n_workers,
+        batch_size=batch_size,
+        no_preprocess=no_preprocess,
+        mode=mode,
+        train_val_test_split=train_val_test_split,
+        debug=debug,
+        model=model,
+        seed=seed,
+        patch_size=patch_size,
+
+    )
+    assert output
+```
+
+
+## Common Marks
+
+- `@pytest.mark.skip` - Skip this test
+- `@pytest.mark.skipif` - Skip conditionally
+
+
+```python
+import sys
+import torch
+CUDA = torch.cuda.is_available()
+
+# skip if no cuda gpu are available
+@pytest.mark.skipif(not CUDA, reason="test needs GPU")
+# skip if on windows
+@pytest.mark.skipif(sys.platform == "win32", reason="test cannot run on Windows")
+def test_something():
+    #...
+    assert True
+```
+
+- `@pytest.mark.xfail` - Expected to fail
+- Custom markers for test organization
+
+# Fixtures
+
+## What are fixtures?
+
+::: {.incremental}
+- A fix set of conditions and states ensuring the test executes in a consistent environment
+- Provide test data, connections, or environment setup
+:::
+
+## Creating fixtures
+
+```python
+import pickle
+import pytest
+import os
+
+@pytest.fixture
+def simple_fixture():
+    # Setup phase
+    data = {'key': 'value', 'numbers': [1, 2, 3]}
+
+    # Provide the resource to the test
+    return data
+
+@pytest.fixture
+def fixture_setup_teardown():
+    # Setup phase
+    data = {'key': 'value', 'numbers': [1, 2, 3]}
+    path = 'data.pkl'
+    with open(path, 'wb') as f:
+        pickle.dump(data, f)
+
+    # Provide the resource to the test
+    yield data
+    os.remove(path)
+
+    # Optional teardown phase (runs after test completes)
+    # Clean up resources, close connections, etc.
+```
+
+## Using fixtures
+
+```python
+def test_with_fixture(simple_fixture):
+    # The fixture value is passed as an argument
+    assert simple_fixture['key'] == 'value'
+    assert len(simple_fixture['numbers']) == 3
+```
+
+## Fixture Dependencies
+
+```python
+@pytest.fixture
+def db_connection():
+    # Create a database connection
+    connection = connect_to_db()
+    yield connection
+    connection.close()
+
+@pytest.fixture
+def populated_db(db_connection):
+    # Uses the db_connection fixture
+    db_connection.execute("INSERT INTO table VALUES (1, 2, 3)")
+    return db_connection
+```
+
+## Fixture scope
+:::: {.columns}
+
+::: {.column width="40%" .nonincremental}
+**Available Scopes:**
+
+- `function` (default)
+- `class`
+- `module`
+- `package`
+- `session`
+:::
+
+::: {.column width="60%"}
+```python
+@pytest.fixture(scope="module")
+def expensive_resource():
+    # Setup once per module
+    resource = create_expensive_resource()
+    yield resource
+    # Teardown once per module
+    resource.cleanup()
+```
+:::
+
+::::
+
+## Fixture Autouse
+
+```python
+@pytest.fixture(autouse=True, scope="session")
+def global_setup():
+    # This runs automatically for all tests
+    print("Setting up test environment")
+    yield
+    print("Tearing down test environment")
+```
+
+## Builtin fixtures
+::: {.fragment .fade-up style="color: SteelBlue;"}
+(**MORE cool stuff!**)
+:::
+::: {.incremental}
+- `tmp_path` - Temporary directory management
+- `capsys` - Captures stdout/stderr output
+- `monkeypatch` - Temporarily modify objects, environment variables, functions, etc.
+- and more
+:::
+
+## Example: tmp_path
+
+```python
+@pytest.fixture
+def fixture_setup_teardown(tmp_path):
+    # Setup phase
+    data = {'key': 'value', 'numbers': [1, 2, 3]}
+    file_path = tmp_path / 'data.pkl'
+    with open(file_path, 'wb') as f:
+        pickle.dump(data, f)
+
+    # Provide the resource to the test
+    return data
+    # Directory is automatically cleaned up after test
+```
+
+## Example: capsys
+
+```python
+def test_output_capture(capsys):
+    print("Hello")
+    print("Error message", file=sys.stderr)
+
+    # Capture the output
+    captured = capsys.readouterr()
+
+    assert captured.out == "Hello\n"
+    assert captured.err == "Error message\n"
+```
+
+## Example: monkeypatch {.scrollable}
+
+```python
+# some_code.py
+from time import sleep
+def my_expensive_function():
+    # This function takes a long time to run
+    sleep(100)
+
+def very_fast_function():
+    # This function is very fast
+    my_expensive_function()
+    return True
+```
+::: {.fragment .fade-up}
+```python
+# test_some_code.py
+def test_very_fast_function(monkeypatch):
+    def mock_expensive_function():
+        pass
+    monkeypatch.setattr("PytestTalk.some_code.my_expensive_function", mock_expensive_function)
+    assert very_fast_function()
+```
+
+:::
+
+## Well....
+
+::: {.fragment .fade-up}
+
+![](images/clanker.gif){width="100%"}
+
+:::
+
+# Part 5: Version Control with Git {background-color="#e0ffff"}
+
+## Git Basics
+- Not Just Storage
+- Lab Book for Your Code
+- The key for open science
+
+## The Incident {auto-animate="true" }
+![](images/incident.png){width="100%"}
+
+## The Incident {auto-animate="true" auto-animate-easing="ease-in-out"}
+![](images/milk.jpg){width="100%"}
+
+
+## Core Principle
+![](images/plan.png){width="100%"}
+
+## Core Git Language
+
+1. **repository**: A directory saved on a git server
+2. **`git clone <url>`**: Get a local copy of a repository.
+3. **fork**: Copy a repository as your own.
+4. **`git add <file>`**: Stage changes for the next commit.
+5. **`git commit -m "message"`**: Save the snapshot.
+6. **`git push`**: Send changes to the remote server (e.g., GitLab/GitHub).
+7. **`git pull`**: Fetch and merge the latest remote changes.
+
+## Git Tools
+
+:::: {.columns}
+
+::: {.column width="33%"}
+### Terminal
+![](images/terminal.png)
+
+- Yukky
+- Scary 😨
+- Confusing
+    + Remi 2018
+:::
+
+::: {.column width="34%"}
+### Github Desktop
+![](images/desktop.png)
+
+- Clean 
+- Easy
+- Covers all the basics
+    + Remi 2019
+:::
+
+::: {.column width="33%"}
+### Git Integration
+
+![](images/integration.png)
+
+- All in one place
+- Simple
+- Code Review
+    + Remi 2024
+:::
+
+::::
+
+## VS Code Git 
+![](images/integration2.png){width="100%"}
+
+## Gitignore
+
+:::: {.columns}
+
+::: {.column}
+- Manages what goes out
+- MANDATORY!!!
+- Git Philosophy
+    * Heavy or sensitive data (`*.nii`, `*.nii.gz`, `*.dcm`)
+    * Useless files (`__pycache__`, `*.pyc`, `.ipynb_checkpoints`)
+    * IDE/os (`.vscode/`, `.idea/`, `.env`, `.DS_Store`)
+
+:::
+
+::: {.column .fragment}
+- New project best friend : [gitignore.io](https://www.toptal.com/developers/gitignore/)
+
+![](images/ignore.png){width="100%"}
+
+
+
+:::
+
+::::
+
+## Issue Board
+- 1 issue per idea/feature
+    - 1 Merge request per issue
+        * 1 branch per merge request
+
+![](images/Board.png){width="100%"}
+
+
+## Typical Workflow {auto-animate="true"}
+
+::: {.incremental}
+1. Create repo
+:::
+
+::: {.fragment}
+
+2. Make a `main` and `dev` branch
+
+![](images/step1.png)
+:::
+
+## Typical Workflow {auto-animate="true"}
+
+3. Make an issue
+
+![](images/step2.png)
+
+## Typical Workflow {auto-animate="true"}
+
+::: {.fragment}
+
+4. Create Merge request / branch
+
+![](images/step3.png){height="50%"}
+
+:::
+
+## Typical Workflow {auto-animate="true"}
+
+5. Clone repo/Fetch and checkout new branch
+
+::: {.incremental}
+
+6. Implement your feature (and tests using everything you've learned today!!!)
+
+:::
+
+## Typical Workflow {auto-animate="true"}
+
+::: {.fragment}
+7. Merge!
+
+![](images/step4.png)
+:::
+
+::: {.fragment}
+8. Rinse and repeat!!
+
+:::
+
+
+## Workshop time!
