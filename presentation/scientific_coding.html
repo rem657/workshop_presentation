@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.43">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Rémi Lamontagne-Caron">
+
+<title>Practical Principles for Clean Scientific Python</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="presentation_files/libs/clipboard/clipboard.min.js"></script>
+<script src="presentation_files/libs/quarto-html/quarto.js"></script>
+<script src="presentation_files/libs/quarto-html/popper.min.js"></script>
+<script src="presentation_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="presentation_files/libs/quarto-html/anchor.min.js"></script>
+<link href="presentation_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="presentation_files/libs/quarto-html/quarto-syntax-highlighting-d4d76bf8491c20bad77d141916dc28e1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="presentation_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="presentation_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="presentation_files/libs/bootstrap/bootstrap-1bc8a17f135ab3d594c857e9f48e611b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="presentation.html"><i class="bi bi-file-slides"></i>RevealJS</a></li></ul></div></div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Practical Principles for Clean Scientific Python</h1>
+<p class="subtitle lead">A Path to reproducible research</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Rémi Lamontagne-Caron </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="preamble" class="level1">
+<h1>Preamble</h1>
+<div class="columns">
+<div class="column" style="width:60%;">
+<p><img src="images/me.png" class="img-fluid" style="width:100.0%"></p>
+</div><div class="column incremental" style="width:40%;">
+<ul class="incremental">
+<li>Coding in python for 10 years</li>
+<li>VERY lazy</li>
+<li>Learned several tips and tricks</li>
+</ul>
+</div>
+</div>
+<section id="workshop-overview-90-min" class="level2">
+<h2 class="anchored" data-anchor-id="workshop-overview-90-min">Workshop Overview (90 min)</h2>
+<ul>
+<li><strong>Part 1 :</strong> Project Structure &amp; Environments</li>
+<li><strong>Part 2 :</strong> Clean Code &amp; Modularity</li>
+<li><strong>Part 3 :</strong> Documentation &amp; Logging</li>
+<li><strong>Part 4 :</strong> Testing</li>
+<li><strong>Part 5 :</strong> Version Control (Git)</li>
+</ul>
+<div class="notes">
+<p>Welcome everyone. Today we are transitioning from writing “code that just works” to writing “code that you and your colleagues can understand 6 months from now.”</p>
+</div>
+</section>
+</section>
+<section id="part-1-structure-environments" class="level1" data-background-color="#f0f8ff">
+<h1 data-background-color="#f0f8ff">Part 1: Structure &amp; Environments</h1>
+<section id="old-project" class="level2">
+<h2 class="anchored" data-anchor-id="old-project">Old Project</h2>
+<p><img src="images/repo.png" class="img-fluid"></p>
+</section>
+<section id="old-project-1" class="level2">
+<h2 class="anchored" data-anchor-id="old-project-1">Old Project</h2>
+<p><img src="images/repo2.png" class="img-fluid"></p>
+</section>
+<section id="old-project-2" class="level2">
+<h2 class="anchored" data-anchor-id="old-project-2">Old Project</h2>
+<div class="columns">
+<div class="column" style="width:60%;">
+<p><img src="images/repo3.png" class="img-fluid" style="width:100.0%"></p>
+</div><div class="column incremental" style="width:40%;">
+<ul class="incremental">
+<li>Unsharable</li>
+<li>Unusable</li>
+</ul>
+</div>
+</div>
+<div class="notes">
+<ul>
+<li>No structure</li>
+<li>Everything everywhere</li>
+<li>No readme</li>
+<li>No requirements</li>
+<li>Does not work (probably)</li>
+</ul>
+</div>
+</section>
+<section id="the-folder-structure" class="level2">
+<h2 class="anchored" data-anchor-id="the-folder-structure">The Folder Structure</h2>
+<p>A logical folder structure is the foundation of reproducibility.</p>
+<pre><code>my_research_project/
+├── data/
+│   ├── raw/           # NEVER modified
+│   └── processed/     # Cleaned data
+├── notebooks/         # Exploratory Jupyter notebooks
+├── src/               # Reusable Python modules (.py)
+├── config/            # Configuration files (.yaml)
+├── pyproject.toml     # Dependencies
+├── .lock              # Dependencies
+├── .gitignore         # What not to share
+└── README.md </code></pre>
+</section>
+<section id="dependency-management" class="level2">
+<h2 class="anchored" data-anchor-id="dependency-management">Dependency Management</h2>
+<div class="incremental">
+<ul class="incremental">
+<li><p>It works on my machine doesn’t mean it works</p></li>
+<li><p>Modern tools like <code>uv</code> make virtual environments and dependency locking incredibly fast and reliable.</p></li>
+<li><p><strong>Creating an environment and installing packages:</strong></p></li>
+</ul>
+</div>
+<div class="fragment">
+<div class="sourceCode" id="cb2"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a># Initialize project</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>uv init [project_name]</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a># Add dependencies</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>uv add numpy pandas nibabel</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a># Run a script seamlessly</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>uv run src/main.py</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="uv-in-a-nutshell" class="level2">
+<h2 class="anchored" data-anchor-id="uv-in-a-nutshell"><a href="https://docs.astral.sh/uv/"><code>uv</code></a> in a nutshell</h2>
+<ul>
+<li>Python version</li>
+<li>Package manager</li>
+<li>Virtual Environment</li>
+<li>Becoming THE standard</li>
+</ul>
+<div class="notes">
+<ul>
+<li>Unlike requirement</li>
+<li>Unlike poetry</li>
+</ul>
+</div>
+</section>
+</section>
+<section id="part-2-clean-code-modularity" class="level1" data-background-color="#f5f5dc">
+<h1 data-background-color="#f5f5dc">Part 2: Clean Code &amp; Modularity</h1>
+<section id="naming-conventions" class="level2">
+<h2 class="anchored" data-anchor-id="naming-conventions">Naming Conventions</h2>
+<p>Names should reveal intent. Avoid single letters (unless they are standard math variables) or vague terms.</p>
+<p><strong>Bad:</strong></p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>def calc(d, t):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    # d is data, t is threshold</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    return [x for x in d if x &gt; t]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><strong>Good:</strong></p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>def filter_signal_noise(signal_data: list[float], threshold: float) -&gt; list[float]:</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    """</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    Clear documentation that describes the function and parameters.</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    """</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    return [signal_value for signal_value in signal_data if signal_value &gt; threshold]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="numpy-infamous-functions" class="level2">
+<h2 class="anchored" data-anchor-id="numpy-infamous-functions">Numpy (in)famous functions</h2>
+<ul>
+<li><code>r_ = &lt;numpy.lib._index_tricks_impl.CClass object&gt;</code></li>
+<li><code>c_ = &lt;numpy.lib._index_tricks_impl.CClass object&gt;</code></li>
+<li><code>ix_ = &lt;numpy.lib._index_tricks_impl.CClass object&gt;</code></li>
+</ul>
+</section>
+<section id="parametrize" class="level2" data-auto-animate="true">
+<h2 data-auto-animate="true" class="anchored" data-anchor-id="parametrize">Parametrize</h2>
+<ul>
+<li>The ‘’magic numbers’’ disease</li>
+</ul>
+<div class="fragment">
+<div class="sourceCode" id="cb5"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>import pandas as pd</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>def data_processing():</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>"""Let's assume this is a meaningful documentation."""</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    df_data_to_process = pd.read_csv("path/to/dataset")</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    if df_data_to_process['potato'] &gt; 65:</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        # 500 lines to process data </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="parametrize-1" class="level2" data-auto-animate="true">
+<h2 data-auto-animate="true" class="anchored" data-anchor-id="parametrize-1">Parametrize</h2>
+<ul>
+<li>The ‘’magic numbers’’ disease</li>
+</ul>
+<div class="sourceCode" id="cb6"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>import pandas as pd</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>def data_processing(path_to_dataset: str, age_column_name: str = 'potato', age_threshold: int = 65):</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>"""Let's assume this is a meaningful documentation."""</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    df_data_to_process = pd.read_csv(path/path_to_dataset)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    if df_data_to_process[age_column_name] &gt; age_threshold:</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        # 500 lines to process data </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="modularize" class="level2">
+<h2 class="anchored" data-anchor-id="modularize">Modularize</h2>
+<div class="columns">
+<div class="column">
+<p><img src="images/russe.jpg" class="img-fluid" style="width:100.0%"></p>
+</div><div class="column">
+<ul>
+<li>A function should accomplish a single task</li>
+<li>Your scripts should be a russian doll</li>
+<li>NEVER copy-paste blocks of code</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="modularize-1" class="level2" data-auto-animate="true">
+<h2 data-auto-animate="true" class="anchored" data-anchor-id="modularize-1">Modularize</h2>
+<div class="sourceCode" id="cb7"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>import pandas as pd</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>def data_processing():</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>"""Let's assume this is a meaningful documentation."""</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    df_data_to_process = pd.read_csv("path/to/dataset")</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    if df_data_to_process['potato'] &gt; 65:</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>        # 500 lines to process data </span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>        #</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>        #</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>        # ....</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="modularize-2" class="level2" data-auto-animate="true">
+<h2 data-auto-animate="true" class="anchored" data-anchor-id="modularize-2">Modularize</h2>
+<div class="sourceCode" id="cb8"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>import pandas as pd</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>def data_processing():</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>"""Let's assume this is a meaningful documentation."""</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    df_data_to_process = pd.read_csv("path/to/dataset")</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    if df_data_to_process['potato'] &gt; 65:</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>        process_patient(df_data_to_process)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="type-hints" class="level2">
+<h2 class="anchored" data-anchor-id="type-hints">Type Hints</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<section id="why-use-type-hints" class="level3">
+<h3 class="anchored" data-anchor-id="why-use-type-hints">Why use Type Hints?</h3>
+<ul>
+<li><strong>Useful Documentation</strong></li>
+<li><strong>Catch bugs early</strong></li>
+<li><strong>Supercharged Autocomplete</strong>: Your IDE knows exactly what methods are available for your variables.</li>
+</ul>
+</section>
+</div><div class="column" style="width:55%;">
+<section id="the-syntax" class="level3">
+<h3 class="anchored" data-anchor-id="the-syntax">The Syntax</h3>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The "Old" way: Ambiguous</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> calculate_velocity(dist, time):</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> dist <span class="op">/</span> time</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co"># The "Clean" way: Explicit</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> calculate_velocity(</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    distance_km: <span class="bu">float</span>, </span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    time_h: <span class="bu">float</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Calculates velocity in km/h."""</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> distance_km <span class="op">/</span> time_h</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Using modern collections (Python 3.10+)</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> process_samples(</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    samples: <span class="bu">list</span>[<span class="bu">float</span>], </span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    factor: <span class="bu">float</span> <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">float</span>]:</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    ...</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+</div>
+</div>
+</section>
+<section id="breaking-it-down" class="level2">
+<h2 class="anchored" data-anchor-id="breaking-it-down">Breaking it down</h2>
+<ul>
+<li><strong>General philosophy</strong>
+<ul>
+<li>Making your code understandable for <em>future</em> you and collaborators</li>
+<li>Maximize rigor now to minimize work later</li>
+</ul></li>
+<li>Understandable Code
+<ul>
+<li><code>df</code>, <code>temp</code>, <code>data</code>, <code>res</code> provide zero context</li>
+<li>Set a convention and stick to it</li>
+</ul></li>
+<li>Generalizable Code</li>
+<li>Reusable Code</li>
+</ul>
+</section>
+</section>
+<section id="part-3-documentation-logging" class="level1" data-background-color="#e6e6fa">
+<h1 data-background-color="#e6e6fa">Part 3: Documentation &amp; Logging</h1>
+<section id="comments-vs.-docstrings" class="level2">
+<h2 class="anchored" data-anchor-id="comments-vs.-docstrings">Comments vs.&nbsp;Docstrings</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<section id="comments" class="level3">
+<h3 class="anchored" data-anchor-id="comments">Comments (<code>#</code>)</h3>
+<p>Explain the <strong>WHY</strong>.</p>
+<ul>
+<li>Why was this specific mathematical threshold chosen?</li>
+<li>Why is this edge case handled this way?</li>
+</ul>
+</section>
+</div><div class="column" style="width:50%;">
+<section id="docstrings-..." class="level3">
+<h3 class="anchored" data-anchor-id="docstrings-...">Docstrings (<code>"""..."""</code>)</h3>
+<p>Explain the <strong>WHAT</strong> and <strong>HOW</strong>.</p>
+<ul>
+<li>What does this module, class, or function do?</li>
+<li>What are the exact inputs (parameters) and outputs?</li>
+<li>These are parsed by your IDE to show tooltips.</li>
+<li>Can be converted to html for online documentation</li>
+</ul>
+</section>
+</div>
+</div>
+</section>
+<section id="good-vs.-bad-comments" class="level2" data-auto-animate="true">
+<h2 data-auto-animate="true" class="anchored" data-anchor-id="good-vs.-bad-comments">Good vs.&nbsp;Bad Comments</h2>
+<p>Code should ideally document itself through clear naming. Reserve comments for scientific justification or unavoidable hacks.</p>
+<div id="bc587165" class="cell" data-execution_count="1">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> data_processing(list_patients: <span class="bu">list</span>, age_threshold: <span class="bu">int</span> <span class="op">=</span> <span class="dv">65</span>):</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co">Process data.</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Iterate through the patients</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> p <span class="kw">in</span> list_patients:</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Check if age is over 65</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> p.potato <span class="op">&gt;</span> age_threshold:</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>        process(p) <span class="co"># Process the data</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="notes">
+<p>What ios wrong here?</p>
+</div>
+</section>
+<section id="good-vs.-bad-comments-1" class="level2" data-auto-animate="true">
+<h2 data-auto-animate="true" class="anchored" data-anchor-id="good-vs.-bad-comments-1">Good vs.&nbsp;Bad Comments</h2>
+<p>Code should ideally document itself through clear naming. Reserve comments for scientific justification or unavoidable hacks.</p>
+<div id="64d505a1" class="cell" data-execution_count="2">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> process_patients_list(list_patients: <span class="bu">list</span>, age_threshold: <span class="bu">int</span> <span class="op">=</span> <span class="dv">65</span>):</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co">Iterates through the list of patients' DataFrame and processes them if the </span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="co">age threshold is met.</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="co">:param list_patients: A list where each element is a DataFrame containing the </span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="co">information</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="co">:param age_threshold: An int for the minimum age over which patients are processed.</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="co">By default it is 65 y/o.</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> df_patient <span class="kw">in</span> list_patients:</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Baseline for the aging sub-study requires subjects over 65</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> df_patient.potato <span class="op">&gt;</span> age_threshold:</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>        process_patient_dataframe(df_patient)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="docstring-format" class="level2" data-auto-animate="false">
+<h2 data-auto-animate="false" class="anchored" data-anchor-id="docstring-format">Docstring format</h2>
+<ul>
+<li>reStructuredText (reST) format
+<ul>
+<li>Integrates perfectly with Sphinx for generating HTML documentation.</li>
+</ul></li>
+</ul>
+</section>
+<section id="docstring-format-1" class="level2" data-auto-animate="true" data-auto-animate-duration="5.0">
+<h2 data-auto-animate="true" data-auto-animate-duration="5.0" class="anchored" data-anchor-id="docstring-format-1">Docstring format</h2>
+<p><img src="images/clanker.gif" class="img-fluid" style="width:100.0%"></p>
+</section>
+<section id="stop-using-print-use-logging" class="level2">
+<h2 class="anchored" data-anchor-id="stop-using-print-use-logging">Stop Using <code>print()</code>: Use Logging</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<section id="print-function" class="level3">
+<h3 class="anchored" data-anchor-id="print-function"><code>print()</code> function</h3>
+<ul>
+<li><strong>Ephemeral:</strong> Disappears as soon as the terminal closes.</li>
+<li><strong>Clutter:</strong> You end up commenting them out or deleting them when you share the code.</li>
+<li><strong>No context:</strong> Doesn’t tell you <em>when</em> it happened or <em>where</em> it came from.</li>
+</ul>
+</section>
+</div><div class="column" style="width:50%;">
+<section id="the-logging-module" class="level3">
+<h3 class="anchored" data-anchor-id="the-logging-module">The <code>logging</code> Module</h3>
+<ul>
+<li><strong>Persistent:</strong> Can write to a file and the console simultaneously.</li>
+<li><strong>Levels of severity:</strong> Filter messages based on what you actually need to see (DEBUG, INFO, WARNING, ERROR, CRITICAL).</li>
+<li><strong>Toggleable:</strong> Turn detailed output on or off with a single variable, without touching the core logic.</li>
+</ul>
+</section>
+</div>
+</div>
+</section>
+<section id="logging-example" class="level2">
+<h2 class="anchored" data-anchor-id="logging-example">Logging Example</h2>
+<div id="060166b2" class="cell" data-execution_count="3">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> logging</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>logger <span class="op">=</span> logging.getLogger()  </span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Configure once at the start of your main script</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>logger.setLevel(logging.ERROR)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>logger.debug(<span class="st">"This is for debugging"</span>)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>logger.info(<span class="st">"Starting data preprocessing..."</span>)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>logger.warning(<span class="st">"Missing values detected in row 42."</span>)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>logger.error(<span class="st">"File not found, aborting pipeline."</span>)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>logger.critical(<span class="st">"It's all bad RIP"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>File not found, aborting pipeline.
+It's all bad RIP</code></pre>
+</div>
+</div>
+</section>
+<section id="the-verbose-toggle" class="level2">
+<h2 class="anchored" data-anchor-id="the-verbose-toggle">The <code>verbose</code> Toggle</h2>
+<div id="b790c21b" class="cell" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> compute_stats(verbose: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span>) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="co">    Compute basic statistics.</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="co">    :param verbose: Set to True to output detailed debug information.</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="co">    :type verbose: bool</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="co">    :returns: None</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> verbose:</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Starting computation..."</span>)</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Couple lines of code</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ...</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> verbose:</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Calculating intermediate variance matrix."</span>) </span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Couple lines of code</span></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ...</span></span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> verbose:</span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Computation complete."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="the-verbose-toggle-1" class="level2">
+<h2 class="anchored" data-anchor-id="the-verbose-toggle-1">The <code>verbose</code> Toggle</h2>
+<p>A simple boolean parameter is the cleanest way to let users control the noise level of your functions.</p>
+<div id="a770db62" class="cell" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> logging</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> compute_stats(verbose: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span>) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co">    Compute basic statistics.</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="co">    :param verbose: Set to True to output detailed debug information.</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="co">    :type verbose: bool</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="co">    :returns: None</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 1. Set DEBUG if verbose is True, otherwise default to INFO</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    log_level <span class="op">=</span> logging.DEBUG <span class="cf">if</span> verbose <span class="cf">else</span> logging.INFO</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    logging.basicConfig(level<span class="op">=</span>log_level, <span class="bu">format</span><span class="op">=</span><span class="st">"</span><span class="sc">%(levelname)s</span><span class="st">: </span><span class="sc">%(message)s</span><span class="st">"</span>)</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    logging.info(<span class="st">"Starting computation..."</span>)</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Couple lines of code</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ...</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 2. This will be completely hidden unless the user passed verbose=True</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>    logging.debug(<span class="st">"Calculating intermediate variance matrix."</span>) </span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Couple lines of code</span></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ...</span></span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>    logging.info(<span class="st">"Computation complete."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+</section>
+<section id="part-4-testing" class="level1" data-background-color="#e0ffff">
+<h1 data-background-color="#e0ffff">Part 4: Testing</h1>
+<section id="why-you-must-write-unit-tests" class="level2">
+<h2 class="anchored" data-anchor-id="why-you-must-write-unit-tests">Why you <em>Must</em> Write Unit Tests</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<section id="the-scientific-method-for-code" class="level3">
+<h3 class="anchored" data-anchor-id="the-scientific-method-for-code">The Scientific Method for Code</h3>
+<ul>
+<li><strong>Confidence:</strong> Prove your functions do exactly what you claim they do.</li>
+<li><strong>Refactoring:</strong> Change underlying code without fear of breaking the output.</li>
+<li><strong>Documentation:</strong> Tests show how a function is meant to be used.</li>
+<li><strong>Quality Control!!!</strong></li>
+</ul>
+</section>
+</div><div class="column" style="width:50%;">
+<section id="the-pytest-framework" class="level3">
+<h3 class="anchored" data-anchor-id="the-pytest-framework">The <code>pytest</code> Framework</h3>
+<ul>
+<li>Standard in the Python ecosystem.</li>
+<li>Uses the native Python <code>assert</code> keyword.</li>
+<li>Very versatile!</li>
+</ul>
+</section>
+</div>
+</div>
+</section>
+<section id="setting-up-tests" class="level2">
+<h2 class="anchored" data-anchor-id="setting-up-tests">Setting Up Tests</h2>
+<p>Tests live in their own directory, mirroring your source code structure. <code>pytest</code> automatically finds any file starting with <code>test_</code> and runs functions starting with <code>test_</code>.</p>
+<pre class="text"><code>my_research_project/
+├── src/
+│   └── preprocessing.py
+└── tests/
+    └── test_preprocessing.py</code></pre>
+</section>
+<section id="assert-reminder" class="level2">
+<h2 class="anchored" data-anchor-id="assert-reminder">Assert reminder</h2>
+<p>Assert is like a fancy ‘if’ statement.</p>
+<div id="04047c18" class="cell" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>var <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="co"># The following statement:</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> var <span class="op">==</span> <span class="dv">1</span>, <span class="st">"Error var is not 1"</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="co"># is equivalent to:</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> var <span class="op">!=</span> <span class="dv">1</span>:</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">AssertionError</span>(<span class="st">"Error var is not 1"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="test-workflow" class="level2">
+<h2 class="anchored" data-anchor-id="test-workflow">Test workflow</h2>
+<div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">#-------------------------------------</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co"># some_code.py</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co">#-------------------------------------</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> add(x: Union[<span class="bu">int</span>, <span class="bu">float</span>], y: Union[<span class="bu">int</span>, <span class="bu">float</span>]):</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="co">    This function adds two numbers.</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="co">    :param x: a number</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="co">    :param y: a number</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="co">    :return:</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x <span class="op">+</span> y</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="co">#-------------------------------------</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a><span class="co"># test_some_code.py</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a><span class="co">#-------------------------------------</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_addition():</span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""This is a test function."""</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>    n_1 <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>    n_2 <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>    expected <span class="op">=</span> <span class="dv">3</span></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> add(n_1, n_2) <span class="op">==</span> expected</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment fade-up">
+<p>Run with: <code>uv run pytest</code></p>
+</div>
+<div class="fragment fade-up">
+<p>That’s it!</p>
+</div>
+</section>
+<section id="parametrization-markers" class="level2">
+<h2 class="anchored" data-anchor-id="parametrization-markers">Parametrization &amp; Markers</h2>
+<div class="fragment fade-up" style="color: SteelBlue;">
+<p>(<strong>The cool stuff!</strong>)</p>
+</div>
+<div class="incremental">
+<ul class="incremental">
+<li><strong>Parametrization</strong>: Run the same test with different inputs</li>
+<li><strong>Markers</strong>: Label tests for selective execution or special handling</li>
+</ul>
+</div>
+</section>
+<section id="parametrized-tests" class="level2" data-auto-animate="true">
+<h2 data-auto-animate="true" class="anchored" data-anchor-id="parametrized-tests">Parametrized Tests</h2>
+<div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> PytestTalk.some_code <span class="im">import</span> add</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_addition():</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""This is a test function."""</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    n_1 <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    n_2 <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    expected <span class="op">=</span> <span class="dv">3</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> add(n_1, n_2) <span class="op">==</span> expected</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="parametrized-tests-1" class="level2" data-auto-animate="true">
+<h2 data-auto-animate="true" class="anchored" data-anchor-id="parametrized-tests-1">Parametrized Tests</h2>
+<div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> PytestTalk.some_code <span class="im">import</span> add</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pytest</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_addition(n1, n2, expected):</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""This is a test function."""</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> add(n_1, n_2) <span class="op">==</span> expected</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="parametrized-tests-2" class="level2" data-auto-animate="true">
+<h2 data-auto-animate="true" class="anchored" data-anchor-id="parametrized-tests-2">Parametrized Tests</h2>
+<div class="sourceCode" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> PytestTalk.some_code <span class="im">import</span> add</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pytest</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.parametrize</span>(<span class="st">"n1, n2, expected"</span>, [(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>)])</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_parametrized_addition(n1, n2, expected):</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""This is a parametrize test function."""</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> add(n1, n2) <span class="op">==</span> expected</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="parametrized-tests-3" class="level2" data-auto-animate="true">
+<h2 data-auto-animate="true" class="anchored" data-anchor-id="parametrized-tests-3">Parametrized Tests</h2>
+<div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> PytestTalk.some_code <span class="im">import</span> add</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pytest</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.parametrize</span>(<span class="st">"n1, n2, expected"</span>,</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>[</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>),</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>(<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">5</span>),</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">7</span>),</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>(<span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">9</span>),</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_parametrized_addition(n1, n2, expected):</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""This is a parametrize test function."""</span></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> add(n1, n2) <span class="op">==</span> expected</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Runs the test 4 times with different values!</p>
+</section>
+<section id="maximum-parametrization" class="level2 smaller">
+<h2 class="smaller anchored" data-anchor-id="maximum-parametrization">MAXIMUM Parametrization</h2>
+<div class="sourceCode" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main(</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>        data_path: <span class="bu">str</span>,</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>        input_keys: Union[<span class="bu">str</span>, <span class="bu">list</span>[<span class="bu">str</span>]],</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>        target_key: <span class="bu">str</span>,</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>        n_workers: <span class="bu">int</span>,</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>        batch_size: <span class="bu">int</span>,</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>        no_preprocess: <span class="bu">bool</span>,</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>        mode: <span class="bu">str</span>,</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>        train_val_test_split: <span class="bu">tuple</span>,</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>        debug: <span class="bu">bool</span>,</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>        model: <span class="bu">str</span>,</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>        seed: <span class="bu">int</span>,</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>        patch_size: <span class="bu">int</span>,</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>):</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""</span></span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a><span class="co">    I AM THE CORNERSTONE OF YOUR PROJECT </span><span class="al">TEST</span><span class="co"> ME ACCORDINGLY</span></span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ---------------------------------</span></span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>    <span class="co"># YOUR VERY IMPORTANT CODE HERE</span></span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ---------------------------------</span></span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">True</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="maximum-parametrization-1" class="level2 smaller scrollable">
+<h2 class="smaller scrollable anchored" data-anchor-id="maximum-parametrization-1">MAXIMUM Parametrization</h2>
+<div class="sourceCode" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.parametrize</span>(<span class="st">'data_path'</span>, [<span class="st">'.'</span>, <span class="st">'data'</span>, <span class="st">'../data'</span>])</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.parametrize</span>(<span class="st">'batch_size'</span>, [<span class="dv">1</span>, <span class="dv">32</span>, <span class="dv">64</span>, <span class="dv">128</span>])</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.parametrize</span>(<span class="st">'train_val_test_split'</span>, [(<span class="fl">0.8</span>, <span class="fl">0.1</span>, <span class="fl">0.1</span>), (<span class="fl">0.7</span>, <span class="fl">0.2</span>, <span class="fl">0.1</span>), (<span class="fl">0.6</span>, <span class="fl">0.2</span>, <span class="fl">0.2</span>)])</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.parametrize</span>(<span class="st">'debug'</span>, [<span class="va">True</span>, <span class="va">False</span>])</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.parametrize</span>(<span class="st">'model'</span>, [<span class="st">'Fujita'</span>])</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.parametrize</span>(<span class="st">'mode'</span>, [<span class="st">'train'</span>, <span class="st">'skip'</span>, <span class="st">'infer'</span>])</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.parametrize</span>(<span class="st">'n_workers'</span>, [<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">32</span>])</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.parametrize</span>(<span class="st">'seed'</span>, [<span class="dv">0</span>, <span class="dv">1120980</span>, <span class="va">None</span>])</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.parametrize</span>(<span class="st">'input_keys'</span>, [<span class="st">'T1'</span>, (<span class="st">'T1'</span>, <span class="st">'T2'</span>), (<span class="st">'T1'</span>, <span class="st">'T2'</span>, <span class="st">'FLAIR'</span>)])</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.parametrize</span>(<span class="st">'target_key'</span>, [<span class="st">'TOF_angio'</span>])</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.parametrize</span>(<span class="st">'no_preprocess'</span>, [<span class="va">True</span>, <span class="va">False</span>])</span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.parametrize</span>(<span class="st">'patch_size'</span>, [<span class="dv">32</span>, (<span class="dv">32</span>, <span class="dv">32</span>, <span class="dv">64</span>), <span class="dv">128</span>])</span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_main_parametrize(</span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>        data_path,</span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a>        batch_size,</span>
+<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a>        train_val_test_split,</span>
+<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a>        debug,</span>
+<span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a>        model,</span>
+<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a>        mode,</span>
+<span id="cb24-20"><a href="#cb24-20" aria-hidden="true" tabindex="-1"></a>        n_workers,</span>
+<span id="cb24-21"><a href="#cb24-21" aria-hidden="true" tabindex="-1"></a>        seed,</span>
+<span id="cb24-22"><a href="#cb24-22" aria-hidden="true" tabindex="-1"></a>        input_keys,</span>
+<span id="cb24-23"><a href="#cb24-23" aria-hidden="true" tabindex="-1"></a>        target_key,</span>
+<span id="cb24-24"><a href="#cb24-24" aria-hidden="true" tabindex="-1"></a>        no_preprocess,</span>
+<span id="cb24-25"><a href="#cb24-25" aria-hidden="true" tabindex="-1"></a>        patch_size</span>
+<span id="cb24-26"><a href="#cb24-26" aria-hidden="true" tabindex="-1"></a>):</span>
+<span id="cb24-27"><a href="#cb24-27" aria-hidden="true" tabindex="-1"></a>    output <span class="op">=</span> main(</span>
+<span id="cb24-28"><a href="#cb24-28" aria-hidden="true" tabindex="-1"></a>        data_path<span class="op">=</span>data_path,</span>
+<span id="cb24-29"><a href="#cb24-29" aria-hidden="true" tabindex="-1"></a>        input_keys<span class="op">=</span>input_keys,</span>
+<span id="cb24-30"><a href="#cb24-30" aria-hidden="true" tabindex="-1"></a>        target_key<span class="op">=</span>target_key,</span>
+<span id="cb24-31"><a href="#cb24-31" aria-hidden="true" tabindex="-1"></a>        n_workers<span class="op">=</span>n_workers,</span>
+<span id="cb24-32"><a href="#cb24-32" aria-hidden="true" tabindex="-1"></a>        batch_size<span class="op">=</span>batch_size,</span>
+<span id="cb24-33"><a href="#cb24-33" aria-hidden="true" tabindex="-1"></a>        no_preprocess<span class="op">=</span>no_preprocess,</span>
+<span id="cb24-34"><a href="#cb24-34" aria-hidden="true" tabindex="-1"></a>        mode<span class="op">=</span>mode,</span>
+<span id="cb24-35"><a href="#cb24-35" aria-hidden="true" tabindex="-1"></a>        train_val_test_split<span class="op">=</span>train_val_test_split,</span>
+<span id="cb24-36"><a href="#cb24-36" aria-hidden="true" tabindex="-1"></a>        debug<span class="op">=</span>debug,</span>
+<span id="cb24-37"><a href="#cb24-37" aria-hidden="true" tabindex="-1"></a>        model<span class="op">=</span>model,</span>
+<span id="cb24-38"><a href="#cb24-38" aria-hidden="true" tabindex="-1"></a>        seed<span class="op">=</span>seed,</span>
+<span id="cb24-39"><a href="#cb24-39" aria-hidden="true" tabindex="-1"></a>        patch_size<span class="op">=</span>patch_size,</span>
+<span id="cb24-40"><a href="#cb24-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-41"><a href="#cb24-41" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb24-42"><a href="#cb24-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> output</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="common-marks" class="level2">
+<h2 class="anchored" data-anchor-id="common-marks">Common Marks</h2>
+<ul>
+<li><code>@pytest.mark.skip</code> - Skip this test</li>
+<li><code>@pytest.mark.skipif</code> - Skip conditionally</li>
+</ul>
+<div class="sourceCode" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>CUDA <span class="op">=</span> torch.cuda.is_available()</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="co"># skip if no cuda gpu are available</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.skipif</span>(<span class="kw">not</span> CUDA, reason<span class="op">=</span><span class="st">"test needs GPU"</span>)</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="co"># skip if on windows</span></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.skipif</span>(sys.platform <span class="op">==</span> <span class="st">"win32"</span>, reason<span class="op">=</span><span class="st">"test cannot run on Windows"</span>)</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_something():</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">#...</span></span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="va">True</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<ul>
+<li><code>@pytest.mark.xfail</code> - Expected to fail</li>
+<li>Custom markers for test organization</li>
+</ul>
+</section>
+</section>
+<section id="fixtures" class="level1">
+<h1>Fixtures</h1>
+<section id="what-are-fixtures" class="level2">
+<h2 class="anchored" data-anchor-id="what-are-fixtures">What are fixtures?</h2>
+<div class="incremental">
+<ul class="incremental">
+<li>A fixed set of conditions and states ensuring the test executes in a consistent environment</li>
+<li>Provide test data, connections, or environment setup</li>
+</ul>
+</div>
+</section>
+<section id="creating-fixtures" class="level2">
+<h2 class="anchored" data-anchor-id="creating-fixtures">Creating fixtures</h2>
+<div class="sourceCode" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pickle</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pytest</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.fixture</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> simple_fixture():</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Setup phase</span></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> {<span class="st">'key'</span>: <span class="st">'value'</span>, <span class="st">'numbers'</span>: [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>]}</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Provide the resource to the test</span></span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> data</span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.fixture</span></span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fixture_setup_teardown():</span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Setup phase</span></span>
+<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> {<span class="st">'key'</span>: <span class="st">'value'</span>, <span class="st">'numbers'</span>: [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>]}</span>
+<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a>    path <span class="op">=</span> <span class="st">'data.pkl'</span></span>
+<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> <span class="bu">open</span>(path, <span class="st">'wb'</span>) <span class="im">as</span> f:</span>
+<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a>        pickle.dump(data, f)</span>
+<span id="cb26-20"><a href="#cb26-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-21"><a href="#cb26-21" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Provide the resource to the test</span></span>
+<span id="cb26-22"><a href="#cb26-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">yield</span> data</span>
+<span id="cb26-23"><a href="#cb26-23" aria-hidden="true" tabindex="-1"></a>    os.remove(path)</span>
+<span id="cb26-24"><a href="#cb26-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-25"><a href="#cb26-25" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Optional teardown phase (runs after test completes)</span></span>
+<span id="cb26-26"><a href="#cb26-26" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Clean up resources, close connections, etc.</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="using-fixtures" class="level2">
+<h2 class="anchored" data-anchor-id="using-fixtures">Using fixtures</h2>
+<div class="sourceCode" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_with_fixture(simple_fixture):</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># The fixture value is passed as an argument</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> simple_fixture[<span class="st">'key'</span>] <span class="op">==</span> <span class="st">'value'</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">len</span>(simple_fixture[<span class="st">'numbers'</span>]) <span class="op">==</span> <span class="dv">3</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="fixture-dependencies" class="level2">
+<h2 class="anchored" data-anchor-id="fixture-dependencies">Fixture Dependencies</h2>
+<div class="sourceCode" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.fixture</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> db_connection():</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Create a database connection</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>    connection <span class="op">=</span> connect_to_db()</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">yield</span> connection</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>    connection.close()</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.fixture</span></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> populated_db(db_connection):</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Uses the db_connection fixture</span></span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>    db_connection.execute(<span class="st">"INSERT INTO table VALUES (1, 2, 3)"</span>)</span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> db_connection</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="fixture-scope" class="level2">
+<h2 class="anchored" data-anchor-id="fixture-scope">Fixture scope</h2>
+<div class="columns">
+<div class="column nonincremental" style="width:40%;">
+<p><strong>Available Scopes:</strong></p>
+<ul>
+<li><code>function</code> (default)</li>
+<li><code>class</code></li>
+<li><code>module</code></li>
+<li><code>package</code></li>
+<li><code>session</code></li>
+</ul>
+</div><div class="column" style="width:60%;">
+<div class="sourceCode" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.fixture</span>(scope<span class="op">=</span><span class="st">"module"</span>)</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> expensive_resource():</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Setup once per module</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    resource <span class="op">=</span> create_expensive_resource()</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">yield</span> resource</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Teardown once per module</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>    resource.cleanup()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+</section>
+<section id="fixture-autouse" class="level2">
+<h2 class="anchored" data-anchor-id="fixture-autouse">Fixture Autouse</h2>
+<div class="sourceCode" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.fixture</span>(autouse<span class="op">=</span><span class="va">True</span>, scope<span class="op">=</span><span class="st">"session"</span>)</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> global_setup():</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># This runs automatically for all tests</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Setting up test environment"</span>)</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">yield</span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Tearing down test environment"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="builtin-fixtures" class="level2">
+<h2 class="anchored" data-anchor-id="builtin-fixtures">Builtin fixtures</h2>
+<div class="fragment fade-up" style="color: SteelBlue;">
+<p>(<strong>MORE cool stuff!</strong>)</p>
+</div>
+<div class="incremental">
+<ul class="incremental">
+<li><code>tmp_path</code> - Temporary directory management</li>
+<li><code>capsys</code> - Captures stdout/stderr output</li>
+<li><code>monkeypatch</code> - Temporarily modify objects, environment variables, functions, etc.</li>
+<li>and more</li>
+</ul>
+</div>
+</section>
+<section id="example-tmp_path" class="level2">
+<h2 class="anchored" data-anchor-id="example-tmp_path">Example: tmp_path</h2>
+<div class="sourceCode" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.fixture</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fixture_setup_teardown(tmp_path):</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Setup phase</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> {<span class="st">'key'</span>: <span class="st">'value'</span>, <span class="st">'numbers'</span>: [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>]}</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    file_path <span class="op">=</span> tmp_path <span class="op">/</span> <span class="st">'data.pkl'</span></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> <span class="bu">open</span>(file_path, <span class="st">'wb'</span>) <span class="im">as</span> f:</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>        pickle.dump(data, f)</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Provide the resource to the test</span></span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> data</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Directory is automatically cleaned up after test</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="example-capsys" class="level2">
+<h2 class="anchored" data-anchor-id="example-capsys">Example: capsys</h2>
+<div class="sourceCode" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_output_capture(capsys):</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Hello"</span>)</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Error message"</span>, <span class="bu">file</span><span class="op">=</span>sys.stderr)</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Capture the output</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>    captured <span class="op">=</span> capsys.readouterr()</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> captured.out <span class="op">==</span> <span class="st">"Hello</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> captured.err <span class="op">==</span> <span class="st">"Error message</span><span class="ch">\n</span><span class="st">"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="example-monkeypatch" class="level2 scrollable">
+<h2 class="scrollable anchored" data-anchor-id="example-monkeypatch">Example: monkeypatch</h2>
+<div class="sourceCode" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># some_code.py</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> time <span class="im">import</span> sleep</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> my_expensive_function():</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>    <span class="co"># This function takes a long time to run</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>    sleep(<span class="dv">100</span>)</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> very_fast_function():</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># This function is very fast</span></span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>    my_expensive_function()</span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">True</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment fade-up">
+<div class="sourceCode" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># test_some_code.py</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_very_fast_function(monkeypatch):</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> mock_expensive_function():</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">pass</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>    monkeypatch.<span class="bu">setattr</span>(<span class="st">"PytestTalk.some_code.my_expensive_function"</span>, mock_expensive_function)</span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> very_fast_function()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="well." class="level2">
+<h2 class="anchored" data-anchor-id="well.">Well….</h2>
+<div class="fragment fade-up">
+<p><img src="images/clanker.gif" class="img-fluid" style="width:100.0%"></p>
+</div>
+</section>
+</section>
+<section id="part-5-version-control-with-git" class="level1" data-background-color="#e0ffff">
+<h1 data-background-color="#e0ffff">Part 5: Version Control with Git</h1>
+<section id="git-basics" class="level2">
+<h2 class="anchored" data-anchor-id="git-basics">Git Basics</h2>
+<ul>
+<li>Not Just Storage</li>
+<li>Lab Book for Your Code</li>
+<li>The key for open science</li>
+</ul>
+</section>
+<section id="the-incident" class="level2" data-auto-animate="true">
+<h2 data-auto-animate="true" class="anchored" data-anchor-id="the-incident">The Incident</h2>
+<p><img src="images/incident.png" class="img-fluid" style="width:100.0%"></p>
+</section>
+<section id="the-incident-1" class="level2" data-auto-animate="true" data-auto-animate-easing="ease-in-out">
+<h2 data-auto-animate="true" data-auto-animate-easing="ease-in-out" class="anchored" data-anchor-id="the-incident-1">The Incident</h2>
+<p><img src="images/milk.jpg" class="img-fluid" style="width:100.0%"></p>
+</section>
+<section id="core-principle" class="level2">
+<h2 class="anchored" data-anchor-id="core-principle">Core Principle</h2>
+<p><img src="images/plan.png" class="img-fluid" style="width:100.0%"></p>
+</section>
+<section id="core-git-language" class="level2">
+<h2 class="anchored" data-anchor-id="core-git-language">Core Git Language</h2>
+<ol type="1">
+<li><strong>repository</strong>: A directory saved on a git server</li>
+<li><strong><code>git clone &lt;url&gt;</code></strong>: Get a local copy of a repository.</li>
+<li><strong>fork</strong>: Copy a repository as your own.</li>
+<li><strong><code>git add &lt;file&gt;</code></strong>: Stage changes for the next commit.</li>
+<li><strong><code>git commit -m "message"</code></strong>: Save the snapshot.</li>
+<li><strong><code>git push</code></strong>: Send changes to the remote server (e.g., GitLab/GitHub).</li>
+<li><strong><code>git pull</code></strong>: Fetch and merge the latest remote changes.</li>
+</ol>
+</section>
+<section id="git-tools" class="level2">
+<h2 class="anchored" data-anchor-id="git-tools">Git Tools</h2>
+<div class="columns">
+<div class="column" style="width:33%;">
+<section id="terminal" class="level3">
+<h3 class="anchored" data-anchor-id="terminal">Terminal</h3>
+<p><img src="images/terminal.png" class="img-fluid"></p>
+<ul>
+<li>Yukky</li>
+<li>Scary 😨</li>
+<li>Confusing
+<ul>
+<li>Remi 2018</li>
+</ul></li>
+</ul>
+</section>
+</div><div class="column" style="width:34%;">
+<section id="github-desktop" class="level3">
+<h3 class="anchored" data-anchor-id="github-desktop">Github Desktop</h3>
+<p><img src="images/desktop.png" class="img-fluid"></p>
+<ul>
+<li>Clean</li>
+<li>Easy</li>
+<li>Covers all the basics
+<ul>
+<li>Remi 2019</li>
+</ul></li>
+</ul>
+</section>
+</div><div class="column" style="width:33%;">
+<section id="git-integration" class="level3">
+<h3 class="anchored" data-anchor-id="git-integration">Git Integration</h3>
+<p><img src="images/integration.png" class="img-fluid"></p>
+<ul>
+<li>All in one place</li>
+<li>Simple</li>
+<li>Code Review
+<ul>
+<li>Remi 2024</li>
+</ul></li>
+</ul>
+</section>
+</div>
+</div>
+</section>
+<section id="vs-code-git" class="level2">
+<h2 class="anchored" data-anchor-id="vs-code-git">VS Code Git</h2>
+<p><img src="images/integration2.png" class="img-fluid" style="width:100.0%"></p>
+</section>
+<section id="gitignore" class="level2">
+<h2 class="anchored" data-anchor-id="gitignore">Gitignore</h2>
+<div class="columns">
+<div class="column">
+<ul>
+<li>Manages what goes out</li>
+<li>MANDATORY!!!</li>
+<li>Git Philosophy
+<ul>
+<li>Heavy or sensitive data (<code>*.nii</code>, <code>*.nii.gz</code>, <code>*.dcm</code>)</li>
+<li>Useless files (<code>__pycache__</code>, <code>*.pyc</code>, <code>.ipynb_checkpoints</code>)</li>
+<li>IDE/os (<code>.vscode/</code>, <code>.idea/</code>, <code>.env</code>, <code>.DS_Store</code>)</li>
+</ul></li>
+</ul>
+</div><div class="column fragment">
+<ul>
+<li>New project best friend : <a href="https://www.toptal.com/developers/gitignore/">gitignore.io</a></li>
+</ul>
+<p><img src="images/ignore.png" class="img-fluid" style="width:100.0%"></p>
+</div>
+</div>
+</section>
+<section id="issue-board" class="level2">
+<h2 class="anchored" data-anchor-id="issue-board">Issue Board</h2>
+<ul>
+<li>1 issue per idea/feature
+<ul>
+<li>1 Merge request per issue
+<ul>
+<li>1 branch per merge request</li>
+</ul></li>
+</ul></li>
+</ul>
+<p><img src="images/Board.png" class="img-fluid" style="width:100.0%"></p>
+</section>
+<section id="typical-workflow" class="level2" data-auto-animate="true">
+<h2 data-auto-animate="true" class="anchored" data-anchor-id="typical-workflow">Typical Workflow</h2>
+<div class="incremental">
+<ol class="incremental" type="1">
+<li>Create repo</li>
+</ol>
+</div>
+<div class="fragment">
+<ol start="2" type="1">
+<li>Make a <code>main</code> and <code>dev</code> branch</li>
+</ol>
+<p><img src="images/step1.png" class="img-fluid"></p>
+</div>
+</section>
+<section id="typical-workflow-1" class="level2" data-auto-animate="true">
+<h2 data-auto-animate="true" class="anchored" data-anchor-id="typical-workflow-1">Typical Workflow</h2>
+<ol start="3" type="1">
+<li>Make an issue</li>
+</ol>
+<p><img src="images/step2.png" class="img-fluid"></p>
+</section>
+<section id="typical-workflow-2" class="level2" data-auto-animate="true">
+<h2 data-auto-animate="true" class="anchored" data-anchor-id="typical-workflow-2">Typical Workflow</h2>
+<div class="fragment">
+<ol start="4" type="1">
+<li>Create Merge request / branch</li>
+</ol>
+<p><img src="images/step3.png" style="height:50.0%"></p>
+</div>
+</section>
+<section id="typical-workflow-3" class="level2" data-auto-animate="true">
+<h2 data-auto-animate="true" class="anchored" data-anchor-id="typical-workflow-3">Typical Workflow</h2>
+<ol start="5" type="1">
+<li>Clone repo/Fetch and checkout new branch</li>
+</ol>
+<div class="incremental">
+<ol class="incremental" start="6" type="1">
+<li>Implement your feature (and tests using everything you’ve learned today!!!)</li>
+</ol>
+</div>
+</section>
+<section id="typical-workflow-4" class="level2" data-auto-animate="true">
+<h2 data-auto-animate="true" class="anchored" data-anchor-id="typical-workflow-4">Typical Workflow</h2>
+<div class="fragment">
+<ol start="7" type="1">
+<li>Merge!</li>
+</ol>
+<p><img src="images/step4.png" class="img-fluid"></p>
+</div>
+<div class="fragment">
+<ol start="8" type="1">
+<li>Rinse and repeat!!</li>
+</ol>
+</div>
+</section>
+<section id="workshop-time" class="level2">
+<h2 class="anchored" data-anchor-id="workshop-time">Workshop time!</h2>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

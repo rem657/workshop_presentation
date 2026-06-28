@@ -1,6 +1,6 @@
 ---
 title: "Practical Principles for Clean Scientific Python"
-subtitle: "From messy scripts to reproducible research"
+subtitle: "A Path to reproducible research"
 author: "Rémi Lamontagne-Caron"
 execute:
     echo: true
